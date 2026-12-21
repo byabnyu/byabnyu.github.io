@@ -12,7 +12,6 @@ site/
 │   │   └── styles.css                  # All styles, responsive layout, animations & gallery modal
 │   ├── js/
 │   │   ├── main.js                     # Hero scaling, sticky nav, scroll-spy, card reveal, copy email, tilt
-│   │   ├── loader.js                   # Intro logo + water-wave loader (with reduced-motion support)
 │   │   ├── gallery.js                  # Pop-up gallery modal & project explanations
 │   │   └── instagram.js                # Live-updating Instagram feed (Behold.so / JSON)
 │   ├── fonts/
