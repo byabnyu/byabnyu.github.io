@@ -1,40 +1,19 @@
-# abnyu. — Portfolio Website
+# abnyu.
 
-Static portfolio website for **abnyu** (`@byabnyu`), organized into clean, cacheable assets with zero build step required.
+> he makes cool sh*t. (allegedly)
 
-## Project Structure
+welcome to the repo for [byabnyu.github.io](https://byabnyu.github.io) — a dangerously over-engineered static HTML portfolio powered by pure blue gradients, a guy leaning back in sneakers, and zero npm packages because `node_modules` is a scam.
 
-```text
-site/
-├── index.html                          # Main entry page
-├── assets/
-│   ├── css/
-│   │   └── styles.css                  # All styles, responsive layout, animations & gallery modal
-│   ├── js/
-│   │   ├── main.js                     # Hero scaling, sticky nav, scroll-spy, card reveal, copy email, tilt
-│   │   ├── gallery.js                  # Pop-up gallery modal & project explanations
-│   │   └── instagram.js                # Live-updating Instagram feed (Behold.so / JSON)
-│   ├── fonts/
-│   │   ├── bricolage-grotesque.woff2   # Display variable font
-│   │   └── dm-sans.woff2               # Body variable font
-│   └── images/
-│       ├── mascot.png                  # Hero mascot illustration
-│       ├── og-image.png                # 1200x630 Open Graph / social share preview
-│       ├── apple-touch-icon.png        # 180x180 iOS home screen icon
-│       └── work/
-│           ├── branding.jpg            # Branding cover
-│           └── posters.jpg             # Posters cover
-├── docs/
-│   └── cv.pdf                          # Resume PDF
-├── _archive/                           # Previous single-file HTML drafts (safe backup; omit when deploying)
-└── README.md
-```
+### what's inside
+- `index.html` — the entire website. yes, really.
+- `assets/js/loader.js` — a circle that gets stressed out and turns into a face.
+- `logo-lab.html` — solitary confinement for the animated logo until it stops lagging.
+- `assets/js/gallery.js` — click a card, get lore.
+- `assets/js/instagram.js` — steals `@byabnyu` posts legally via behold.so.
+- `docs/cv.pdf` — proof he actually does stuff.
 
-## Remaining Quick Steps Before Publishing
+### how to run
+literally just open `index.html` or run a local server. no webpack, no vite, no 47GB of dependencies. just vibes.
 
-1. **Connect Live Instagram Feed (`@byabnyu`):**
-   - Switch `@byabnyu` to a free **Creator** account in the Instagram app.
-   - Sign up free at [behold.so](https://behold.so), connect `@byabnyu`, and create a **JSON feed**.
-   - Paste your Behold JSON URL into `FEED_URL` at the top of `assets/js/instagram.js`.
-2. **Swap Email Address:** Replace `you@example.com` in `index.html` (`mailto:` and `#copy` button `data-email`) once your new email is ready.
-3. **Add More Work / Illustration Cover:** Drop `illustration.jpg` (and any extra slides) into `assets/images/work/`, uncomment its `<img>` in `index.html`, and add entries to `PROJECTS` in `assets/js/gallery.js`.
+### license
+don't steal my mascot or he will take off his sunglasses and look disappointed at you.

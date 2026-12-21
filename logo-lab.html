@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>abnyu. — logo animation lab</title>
+  <style>
+    :root {
+      --ink: #050b2a;
+      --navy: #06185c;
+      --cobalt: #1f55e0;
+      --sky: #55adfa;
+      --display: "Bricolage Grotesque", -apple-system, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      background: #fff;
+      font-family: var(--display);
+      color: var(--ink);
+    }
+    .stage {
+      display: grid;
+      place-items: center;
+      gap: 24px;
+      padding: 24px;
+    }
+    .lg {
+      width: min(56vmin, 440px);
+      max-width: 82vw;
+      height: auto;
+      overflow: visible;
+    }
+    .lg-stroke {
+      fill: none;
+      stroke: url(#lg-grad);
+      stroke-width: 64;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    #lg-e1, #lg-e2 {
+      stroke-dasharray: 1 2;
+      stroke-dashoffset: 1;
+      opacity: 0;
+    }
+    .hud {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border-radius: 99px;
+      background: rgba(6, 24, 92, 0.06);
+      border: 1px solid rgba(6, 24, 92, 0.14);
+      font-size: 14px;
+    }
+    .hud button {
+      padding: 7px 16px;
+      border: 0;
+      border-radius: 99px;
+      background: var(--navy);
+      color: #fff;
+      font: 700 13px/1 var(--display);
+      cursor: pointer;
+    }
+    .hud button:hover { background: var(--cobalt); }
+    .hud label { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+    .phase {
+      min-width: 72px;
+      font-weight: 700;
+      color: var(--cobalt);
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <svg class="lg" id="lg" viewBox="0 0 1000 1000" aria-label="abnyu animated logo">
+      <defs>
+        <linearGradient id="lg-grad" gradientUnits="userSpaceOnUse" x1="200" y1="0" x2="800" y2="0">
+          <stop offset="0" stop-color="#06185c"/>
+          <stop offset=".5" stop-color="#4f7bff"/>
+          <stop offset="1" stop-color="#06185c"/>
+          <animateTransform attributeName="gradientTransform" type="translate" values="-400 0;400 0;-400 0" dur="6s" repeatCount="indefinite"/>
+        </linearGradient>
+      </defs>
+      <path id="lg-ref" d="M269.5,455.2c17.6-116.3,109.6-197.7,228-197.7c108.3,0,199.6,74.4,227.9,176c11.3,40.6-6.9,83.8-43.5,103.1c-49.8,26.1-128.3,46.9-206.4-15.8c-39.7-31.8-79.9-41.4-114.6-40.9c-63.1,0.8-104,69.3-76.2,127.3C323.2,687.6,404,743,497.5,743c103.9,0,194-65.5,226-160.8" fill="none" stroke="none"/>
+      <path id="lg-main" class="lg-stroke" pathLength="1"/>
+      <path id="lg-e1" class="lg-stroke" pathLength="1" d="M411,445.7c0,0,28,93.5,16,147.3"/>
+      <path id="lg-e2" class="lg-stroke" pathLength="1" d="M570,434c0,0,28,93.5,16,147.3"/>
+    </svg>
+  </div>
+
+  <div class="hud">
+    <button id="replay" type="button">Replay</button>
+    <label>Speed
+      <select id="speed">
+        <option value="1" selected>1x</option>
+        <option value="0.5">0.5x (slow-mo)</option>
+        <option value="0.25">0.25x (inspect)</option>
+      </select>
+    </label>
+    <span class="phase" id="phase">load</span>
+    <span class="phase" id="fps">-- fps</span>
+  </div>
+
+  <script>
+    (() => {
+      const ref = document.getElementById('lg-ref');
+      const main = document.getElementById('lg-main');
+      const e1 = document.getElementById('lg-e1');
+      const e2 = document.getElementById('lg-e2');
+      const phaseEl = document.getElementById('phase');
+      const fpsEl = document.getElementById('fps');
+      const speedEl = document.getElementById('speed');
+
+      const C = { MIN_LOAD: 500, SHRINK: 550, DRAW: 750, EYE_START: 0.72, EYE_MS: 240, EYE_GAP: 90, HOLD: 600, OUT: 450 };
+      const BLEND_MS = Math.min(260, C.DRAW * 0.3);
+      const DASH = 0.55, VEND = 0.0028, M = 120, TAU = Math.PI * 2;
+      const REAL_D = ref.getAttribute('d');
+      const total = ref.getTotalLength();
+
+      const clamp = x => Math.min(1, Math.max(0, x));
+      const easeInOut = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+      const at = len => { const p = ref.getPointAtLength(len); return [p.x, p.y]; };
+      const start = at(0), CX = 497.5, CY = 500, R = 240;
+      const phi0 = Math.atan2(start[1] - CY, start[0] - CX);
+      const circ = a => [CX + R * Math.cos(phi0 + a), CY + R * Math.sin(phi0 + a)];
+      const toD = pts => 'M' + pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('L');
+      const arc = (a0, a1) => toD(Array.from({ length: M + 1 }, (_, k) => circ(a0 + ((a1 - a0) * k) / M)));
+      const Ld = R * DASH;
+      const herm = (p0, m0, p1, m1, k) =>
+        (2 * k ** 3 - 3 * k ** 2 + 1) * p0 +
+        (k ** 3 - 2 * k ** 2 + k) * m0 +
+        (-2 * k ** 3 + 3 * k ** 2) * p1 +
+        (k ** 3 - k ** 2) * m1;
+      const spin = t => [t * 0.0045, Math.PI * (0.55 + 0.9 * (0.5 + 0.5 * Math.sin(t * 0.003)))];
+      const setEye = (e, k) => { e.style.opacity = k > 0 ? 1 : 0; e.style.strokeDashoffset = 1 - k; };
+
+      let raf = 0, simT = 0, pStart = 0, lastNow = 0, phase = 'load', from, polyline = true;
+      let frames = 0, fpsLast = performance.now();
+
+      const go = p => { phase = p; pStart = simT; phaseEl.textContent = p; };
+
+      const reset = () => {
+        cancelAnimationFrame(raf);
+        simT = 0; pStart = 0; lastNow = performance.now();
+        polyline = true;
+        main.style.opacity = 1;
+        main.style.strokeDasharray = '';
+        main.style.strokeDashoffset = '';
+        setEye(e1, 0); setEye(e2, 0);
+        go('load');
+        raf = requestAnimationFrame(frame);
+      };
+
+      function frame(now) {
+        const dt = Math.min(50, now - lastNow) * parseFloat(speedEl.value || '1');
+        lastNow = now;
+        simT += dt;
+
+        frames++;
+        if (now - fpsLast >= 500) {
+          fpsEl.textContent = Math.round((frames * 1000) / (now - fpsLast)) + ' fps';
+          frames = 0;
+          fpsLast = now;
+        }
+
+        const t = simT, el = simT - pStart;
+
+        if (phase === 'load') {
+          const [tail, len] = spin(t);
+          main.setAttribute('d', arc(tail, tail + len));
+          if (t >= C.MIN_LOAD) {
+            from = [tail, len, Math.PI * 0.45 * 0.003 * Math.cos(t * 0.003)];
+            go('shrink');
+          }
+        } else if (phase === 'shrink') {
+          const k = clamp(el / C.SHRINK);
+          const [tail0, len0, lenV] = from;
+          const T1 = (Math.floor(tail0 / TAU) + 2) * TAU;
+          const T = herm(tail0, 0.0045 * C.SHRINK, T1, 0, k);
+          const H = Math.max(herm(tail0 + len0, (0.0045 + lenV) * C.SHRINK, T1 + DASH, VEND * C.SHRINK, k), T + 0.3);
+          main.setAttribute('d', arc(T, H));
+          if (k >= 1) go('draw');
+        } else if (phase === 'draw') {
+          const kd = clamp(el / C.DRAW);
+          const h = herm(Ld, R * VEND * C.DRAW, total, 0, kd);
+          if (el < BLEND_MS) {
+            const kb = easeInOut(el / BLEND_MS);
+            const pts = [];
+            for (let j = 0; j <= M; j++) {
+              const a = circ(((h / R) * j) / M);
+              const b = at((h * j) / M);
+              pts.push([a[0] + (b[0] - a[0]) * kb, a[1] + (b[1] - a[1]) * kb]);
+            }
+            main.setAttribute('d', toD(pts));
+          } else if (polyline) {
+            polyline = false;
+            main.setAttribute('d', REAL_D);
+          }
+          if (!polyline) {
+            main.style.strokeDasharray = h / total + ' 2';
+            main.style.strokeDashoffset = 0;
+          }
+          const ek = C.DRAW * C.EYE_START;
+          setEye(e1, easeInOut(clamp((el - ek) / C.EYE_MS)));
+          setEye(e2, easeInOut(clamp((el - ek - C.EYE_GAP) / C.EYE_MS)));
+          if (el >= ek + C.EYE_GAP + C.EYE_MS) go('hold');
+        } else if (phase === 'hold') {
+          if (el >= C.HOLD) go('out');
+        } else if (phase === 'out') {
+          const ke = easeInOut(clamp(el / (C.OUT * 0.55)));
+          const km = easeInOut(clamp((el - C.OUT * 0.15) / (C.OUT * 0.85)));
+          e1.style.strokeDashoffset = -ke;
+          e2.style.strokeDashoffset = -ke;
+          main.style.strokeDashoffset = -km;
+          if (ke >= 1) e1.style.opacity = e2.style.opacity = 0;
+          if (km >= 1) { main.style.opacity = 0; go('done'); }
+        }
+
+        if (phase !== 'done') raf = requestAnimationFrame(frame);
+      }
+
+      document.getElementById('replay').addEventListener('click', reset);
+      reset();
+    })();
+  </script>
+</body>
+</html>
