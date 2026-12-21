@@ -564,7 +564,7 @@ h1 {
   position: relative;
   z-index: 1;
   background: var(--sky);
-  padding: clamp(24px, 3.5vw, 48px) 0 clamp(72px, 10vw, 150px);
+  padding: clamp(24px, 3.5vw, 48px) 0 clamp(36px, 5vw, 76px);
 }
 
 h2 {
@@ -770,7 +770,7 @@ h2 {
 /* ---------- About ---------- */
 .about {
   background: linear-gradient(180deg, var(--sky), var(--sky-deep));
-  padding: clamp(40px, 6vw, 90px) 0 clamp(80px, 11vw, 170px);
+  padding: clamp(24px, 3.5vw, 48px) 0 clamp(56px, 8vw, 120px);
 }
 
 .about h2 {
