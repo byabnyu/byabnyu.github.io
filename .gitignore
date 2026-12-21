@@ -1,0 +1,5 @@
+# Local drafts & OS junk (kept out of GitHub Pages)
+_archive/
+.DS_Store
+Thumbs.db
+desktop.ini
